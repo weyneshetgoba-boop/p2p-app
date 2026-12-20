@@ -194,8 +194,8 @@
     <p class="sub">Fixed rates • Copy payment details • Attach proof</p>
 
     <div class="tabs">
-      <button id="buyTab" class="tab active-buy" onclick="setSide('buy')">Buy USDT</button>
-      <button id="sellTab" class="tab" onclick="setSide('sell')">Sell USDT</button>
+      <button id="buyTab" type="button" class="tab active-buy" onclick="setSide('buy')">Buy USDT</button>
+      <button id="sellTab" type="button" class="tab" onclick="setSide('sell')">Sell USDT</button>
     </div>
 
     <div class="rate-box">
@@ -215,10 +215,10 @@
     <select id="method"></select>
 
     <label id="userDetailLabel" for="userDetail">Your Binance ID or BEP-20 Address (to receive USDT)</label>
-    <input id="userDetail" type="text" placeholder="Enter your Binance ID or BEP-20 address" />
+    <input id="userDetail" type="text" placeholder="Enter Binance ID or BEP-20 address" />
 
     <div class="pay-section">
-      <div id="payTitle" class="pay-title">Send ETB to Embakom</div>
+      <div id="payTitle" class="pay-title">Pay ETB to Embakom (Tap to copy):</div>
       <div id="payList"></div>
     </div>
 
@@ -257,13 +257,15 @@
         { label: "CBE Birr", name: "Embakom", value: "0967825576" }
       ],
       cryptoPayments: [
-        { label: "Binance ID (Habakkuk man)", name: "Binance Pay", value: "908890159" },
-        { label: "USDT BEP-20 Address", name: "BNB Smart Chain (BEP20)", value: "0x33a72cacb67fc04ea741bc28f05cded0f88eefd4" }
+        { label: "Binance ID", name: "Habakkuk man", value: "908890159" },
+        { label: "BEP-20 Address", name: "Habakkuk man (BNB Smart Chain)", value: "0x33a72cacb67fc04ea741bc28f05cded0f88eefd4" }
       ]
     };
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) { tg.ready(); tg.expand(); }
+    if (tg) {
+      try { tg.ready(); tg.expand(); } catch (_) {}
+    }
 
     let currentSide = "buy";
     let attachedFileName = "";
@@ -276,9 +278,11 @@
       const rate = side === "buy" ? CONFIG.buyRate : CONFIG.sellRate;
       document.getElementById("rateDisplay").textContent = `${rate} ETB / USDT`;
 
+      const activePayments = side === "buy" ? CONFIG.etbPayments : CONFIG.cryptoPayments;
+
       const methodSelect = document.getElementById("method");
       methodSelect.innerHTML = "";
-      CONFIG.etbPayments.forEach(p => {
+      activePayments.forEach(p => {
         const opt = document.createElement("option");
         opt.value = p.label;
         opt.textContent = p.label;
@@ -294,15 +298,14 @@
       if (side === "buy") {
         userLabel.textContent = "Your Binance ID or BEP-20 Address (to receive USDT)";
         userInput.placeholder = "Enter Binance ID or BEP-20 address";
-        payTitle.textContent = "Pay ETB to Embakom (Tap to copy):";
-        renderPayList(CONFIG.etbPayments, payList);
+        payTitle.textContent = "Ethiopian Payment Only — Pay Embakom (Tap to copy):";
       } else {
-        userLabel.textContent = "Your Account Number / Phone (to receive ETB)";
-        userInput.placeholder = "Enter your bank account or phone";
-        payTitle.textContent = "Send USDT to Habakkuk man (Tap to copy):";
-        renderPayList(CONFIG.cryptoPayments, payList);
+        userLabel.textContent = "Your Bank / Telebirr / CBE Birr Account (to receive ETB)";
+        userInput.placeholder = "Enter your Ethiopian account or phone";
+        payTitle.textContent = "Crypto Only — Send USDT to Habakkuk man (Tap to copy):";
       }
 
+      renderPayList(activePayments, payList);
       updateTotal();
     }
 
@@ -313,7 +316,12 @@
 
         const info = document.createElement("div");
         info.className = "pay-info";
-        info.innerHTML = `<span>${item.label} • ${item.name}</span><strong>${item.value}</strong>`;
+        const span = document.createElement("span");
+        span.textContent = `${item.label} • ${item.name}`;
+        const strong = document.createElement("strong");
+        strong.textContent = item.value;
+        info.appendChild(span);
+        info.appendChild(strong);
 
         const btn = document.createElement("button");
         btn.type = "button";
