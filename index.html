@@ -77,14 +77,7 @@
       border: 1px solid #334155;
     }
     .total-box strong { color: #facc15; }
-    .pay-section {
-      margin-top: 16px;
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .payout-section {
+    .pay-section, .payout-section, .ft-box {
       margin-top: 14px;
       background: #0f172a;
       border: 1px solid #334155;
@@ -115,54 +108,22 @@
       cursor: pointer;
     }
     .copy-btn.copied { background: #16a34a; color: #fff; }
-    .shot-box {
-      margin-top: 14px;
-      background: #0f172a;
-      border: 1px dashed #475569;
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .shot-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-top: 6px;
-    }
-    .shot-btn {
-      background: #2563eb;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 9px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .clear-btn {
-      background: #334155;
-      color: #e2e8f0;
-      border: none;
-      border-radius: 8px;
-      padding: 9px 10px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .shot-status { font-size: 12px; color: #94a3b8; margin-top: 8px; word-break: break-all; }
-    .shot-preview {
+    .error-box {
       display: none;
-      margin-top: 10px;
-      width: 100%;
-      max-height: 190px;
-      object-fit: contain;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      background: #020617;
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(220, 38, 38, 0.16);
+      border: 1px solid #ef4444;
+      color: #fecaca;
+      font-size: 13px;
+      line-height: 1.4;
     }
     .btn-row {
       display: grid;
       grid-template-columns: 1fr 1.4fr;
       gap: 8px;
-      margin-top: 16px;
+      margin-top: 14px;
     }
     .secondary-btn {
       width: 100%;
@@ -198,7 +159,7 @@
 <body>
   <div class="card">
     <h1>P2P Trade Desk</h1>
-    <p class="sub">Fixed rates • Copy payment details • Attach proof</p>
+    <p class="sub">Fixed rates • Copy payment details • Fast order handoff</p>
 
     <div class="tabs">
       <button id="buyTab" type="button" class="tab active-buy" onclick="setSide('buy')">Buy USDT</button>
@@ -211,65 +172,57 @@
     </div>
 
     <label for="amount">Amount (USDT)</label>
-    <input id="amount" type="number" min="1" step="any" placeholder="e.g. 100" oninput="updateTotal()" />
+    <input id="amount" type="number" min="1" step="any" placeholder="e.g. 100" oninput="clearError(); updateTotal();" />
 
     <div class="total-box">
       <span>Total (ETB)</span>
       <strong id="totalDisplay">0 ETB</strong>
     </div>
 
-    <!-- Step 1: Payment details to copy -->
     <div class="pay-section">
       <div id="payTitle" class="pay-title">1. Pay ETB to Embakom (Tap to copy):</div>
       <div id="payList"></div>
     </div>
 
-    <!-- Step 2: Separate Payment Method & Account Box -->
     <div class="payout-section">
       <div id="payoutTitle" class="pay-title">2. Where You Receive USDT</div>
 
       <div id="sellerNameGroup" style="display:none;">
         <label for="sellerName">Name of Seller (Account Holder)</label>
-        <input id="sellerName" type="text" placeholder="Enter full name for Birr payout" />
+        <input id="sellerName" type="text" placeholder="Enter full name for Birr payout" oninput="clearError()" />
       </div>
 
       <div id="methodGroup">
         <label id="methodLabel" for="method">Payment Method (ETB)</label>
-        <select id="method"></select>
+        <select id="method" onchange="clearError()"></select>
       </div>
 
       <label id="userDetailLabel" for="userDetail">Your Binance ID or BEP-20 Address (to receive USDT)</label>
-      <input id="userDetail" type="text" placeholder="Enter Binance ID or BEP-20 address" />
+      <input id="userDetail" type="text" placeholder="Enter Binance ID or BEP-20 address" oninput="clearError()" />
     </div>
 
-    <div class="shot-box">
-      <div class="pay-title">Payment Screenshot (Proof)</div>
-      <input id="screenshotInput" type="file" accept="image/*" style="display:none" onchange="handleScreenshot(this)" />
-      <div class="shot-actions">
-        <button type="button" class="shot-btn" onclick="document.getElementById('screenshotInput').click()">
-          Upload Screenshot
-        </button>
-        <button type="button" class="clear-btn" onclick="clearScreenshot()">Clear</button>
-      </div>
-      <div id="shotStatus" class="shot-status">No screenshot selected yet.</div>
-      <img id="shotPreview" class="shot-preview" alt="Screenshot preview" />
+    <div id="ftBox" class="ft-box">
+      <label for="ftInput">FT / Transaction Reference (After Payment)</label>
+      <input id="ftInput" type="text" placeholder="Enter bank/Telebirr FT reference" oninput="clearError()" />
     </div>
+
+    <div id="errorBox" class="error-box" role="alert"></div>
 
     <div class="btn-row">
       <button type="button" id="copySummaryBtn" class="secondary-btn" onclick="copyOrderSummary(this)">Copy Order</button>
-      <button type="button" class="submit-btn" onclick="submitOrder()">Send to @habakkukma</button>
+      <button type="button" id="submitBtn" class="submit-btn" onclick="submitOrder()">Send to @habakkukma</button>
     </div>
 
     <p class="note">
-      Telegram links cannot attach images automatically. After chat opens, tap the attach icon to send your screenshot.
+      Orders open in Telegram chat with @habakkukma. Confirm actual settlement before releasing funds.
     </p>
   </div>
 
   <script>
     const CONFIG = {
       telegramUsername: "habakkukma",
-      buyRate: 195,   // User buys USDT from you (ETB per USDT)
-      sellRate: 188,  // User sells USDT to you (ETB per USDT)
+      buyRate: 195,
+      sellRate: 188,
       etbPayments: [
         { label: "Bank of Abyssinia (BOA)", name: "Embakom", value: "259279883" },
         { label: "Telebirr", name: "Embakom", value: "0967825576" },
@@ -288,10 +241,50 @@
     }
 
     let currentSide = "buy";
-    let attachedFileName = "";
+
+    function showError(message) {
+      const box = document.getElementById("errorBox");
+      box.textContent = message;
+      box.style.display = "block";
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function clearError() {
+      const box = document.getElementById("errorBox");
+      box.textContent = "";
+      box.style.display = "none";
+    }
+
+    function validateOrder() {
+      const amount = parseFloat(document.getElementById("amount").value);
+      const sellerName = document.getElementById("sellerName").value.trim();
+      const method = document.getElementById("method").value.trim();
+      const userDetail = document.getElementById("userDetail").value.trim();
+      const ftRef = document.getElementById("ftInput").value.trim();
+
+      if (!amount || Number.isNaN(amount) || amount <= 0) {
+        return "Enter a valid Amount (USDT) greater than 0.";
+      }
+      if (currentSide === "sell" && !sellerName) {
+        return "Enter the Name of Seller (Account Holder) for your Birr payout.";
+      }
+      if (!method) {
+        return "Select a Payment Method.";
+      }
+      if (!userDetail) {
+        return currentSide === "buy"
+          ? "Enter your Binance ID or BEP-20 Address to receive USDT."
+          : "Enter your Account / Phone Number to receive ETB.";
+      }
+      if (currentSide === "buy" && !ftRef) {
+        return "Enter the FT / Transaction Reference after payment.";
+      }
+      return "";
+    }
 
     function setSide(side) {
       currentSide = side;
+      clearError();
       document.getElementById("buyTab").className = "tab" + (side === "buy" ? " active-buy" : "");
       document.getElementById("sellTab").className = "tab" + (side === "sell" ? " active-sell" : "");
 
@@ -312,12 +305,14 @@
       const payoutTitle = document.getElementById("payoutTitle");
       const userLabel = document.getElementById("userDetailLabel");
       const userInput = document.getElementById("userDetail");
+      const ftBox = document.getElementById("ftBox");
       const payTitle = document.getElementById("payTitle");
       const payList = document.getElementById("payList");
       payList.innerHTML = "";
 
       if (side === "buy") {
         sellerNameGroup.style.display = "none";
+        ftBox.style.display = "block";
         payTitle.textContent = "1. Pay ETB to Embakom (Tap to copy):";
         payoutTitle.textContent = "2. Where You Receive USDT";
         methodLabel.textContent = "You Paid Via (ETB Method)";
@@ -326,6 +321,8 @@
         renderPayList(CONFIG.etbPayments, payList);
       } else {
         sellerNameGroup.style.display = "block";
+        ftBox.style.display = "none";
+        document.getElementById("ftInput").value = "";
         payTitle.textContent = "1. Send USDT to Habakkuk man (Tap to copy):";
         payoutTitle.textContent = "2. Receive Birr (Your Payout Details)";
         methodLabel.textContent = "Receive Birr Via (Payment Method)";
@@ -363,47 +360,18 @@
       });
     }
 
-    function handleScreenshot(input) {
-      const file = input.files && input.files[0];
-      const status = document.getElementById("shotStatus");
-      const preview = document.getElementById("shotPreview");
-
-      if (!file) {
-        clearScreenshot();
-        return;
-      }
-
-      attachedFileName = file.name;
-      status.textContent = `Selected: ${file.name} (attach this image in Telegram chat)`;
-
-      const reader = new FileReader();
-      reader.onload = e => {
-        preview.src = e.target.result;
-        preview.style.display = "block";
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearScreenshot() {
-      const input = document.getElementById("screenshotInput");
-      const preview = document.getElementById("shotPreview");
-      input.value = "";
-      attachedFileName = "";
-      preview.src = "";
-      preview.style.display = "none";
-      document.getElementById("shotStatus").textContent = "No screenshot selected yet.";
-    }
-
     function buildOrderMessage() {
       const amount = parseFloat(document.getElementById("amount").value) || 0;
       const method = document.getElementById("method").value;
       const sellerName = document.getElementById("sellerName").value.trim();
       const userDetail = document.getElementById("userDetail").value.trim();
+      const ftRef = document.getElementById("ftInput").value.trim();
       const rate = currentSide === "buy" ? CONFIG.buyRate : CONFIG.sellRate;
       const total = (amount * rate).toLocaleString("en-US", { maximumFractionDigits: 2 });
       const sideText = currentSide === "buy" ? "BUY USDT" : "SELL USDT";
       const methodLine = currentSide === "buy" ? `Paid Via: ${method}\n` : `Receive Birr Via: ${method}\n`;
       const sellerLine = currentSide === "sell" && sellerName ? `Seller Name: ${sellerName}\n` : "";
+      const ftLine = currentSide === "buy" && ftRef ? `FT / Reference: ${ftRef}\n` : "";
       const detailLabel = currentSide === "buy" ? "Receive USDT at" : "Receive ETB account";
 
       return (
@@ -413,17 +381,18 @@
         `Total: ${total} ETB\n` +
         sellerLine +
         methodLine +
-        (userDetail ? `${detailLabel}: ${userDetail}\n` : "") +
-        `Screenshot proof: ${attachedFileName ? attachedFileName + " (attaching in chat)" : "Will attach in chat"}\n`
+        `${detailLabel}: ${userDetail}\n` +
+        ftLine
       );
     }
 
     function copyOrderSummary(btn) {
-      const amount = parseFloat(document.getElementById("amount").value);
-      if (!amount || amount <= 0) {
-        alert("Please enter a valid USDT amount first.");
+      const error = validateOrder();
+      if (error) {
+        showError(error);
         return;
       }
+      clearError();
       copyText(buildOrderMessage(), btn);
     }
 
@@ -464,17 +433,21 @@
     }
 
     function submitOrder() {
-      const amount = parseFloat(document.getElementById("amount").value);
-      if (!amount || amount <= 0) {
-        alert("Please enter a valid USDT amount.");
+      const error = validateOrder();
+      if (error) {
+        showError(error);
         return;
       }
+      clearError();
 
       const url = `https://t.me/${CONFIG.telegramUsername}?text=${encodeURIComponent(buildOrderMessage())}`;
-      if (tg && tg.openTelegramLink) {
+      if (tg && typeof tg.openTelegramLink === "function") {
         tg.openTelegramLink(url);
       } else {
-        window.open(url, "_blank");
+        const win = window.open(url, "_blank", "noopener,noreferrer");
+        if (!win) {
+          window.location.href = url;
+        }
       }
     }
 
