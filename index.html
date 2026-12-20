@@ -212,7 +212,7 @@
     </div>
 
     <div id="methodGroup">
-      <label for="method">Payment Method</label>
+      <label id="methodLabel" for="method">Payment Method (ETB)</label>
       <select id="method"></select>
     </div>
 
@@ -220,7 +220,7 @@
     <input id="userDetail" type="text" placeholder="Enter Binance ID or BEP-20 address" />
 
     <div class="pay-section">
-      <div id="payTitle" class="pay-title">Pay ETB to Embakom (Tap to copy):</div>
+      <div id="payTitle" class="pay-title">Ethiopian Payment Only — Pay Embakom (Tap to copy):</div>
       <div id="payList"></div>
     </div>
 
@@ -280,14 +280,13 @@
       const rate = side === "buy" ? CONFIG.buyRate : CONFIG.sellRate;
       document.getElementById("rateDisplay").textContent = `${rate} ETB / USDT`;
 
-      const activePayments = side === "buy" ? CONFIG.etbPayments : CONFIG.cryptoPayments;
-
-      // Show Payment Method box on Buy, hide on Sell
+      // Always show ETB payment options in the selector for Buy & Sell payout selection
       const methodGroup = document.getElementById("methodGroup");
+      const methodLabel = document.getElementById("methodLabel");
       const methodSelect = document.getElementById("method");
-      methodGroup.style.display = side === "buy" ? "block" : "none";
+      methodGroup.style.display = "block";
       methodSelect.innerHTML = "";
-      activePayments.forEach(p => {
+      CONFIG.etbPayments.forEach(p => {
         const opt = document.createElement("option");
         opt.value = p.label;
         opt.textContent = p.label;
@@ -301,16 +300,19 @@
       payList.innerHTML = "";
 
       if (side === "buy") {
+        methodLabel.textContent = "Payment Method (ETB)";
         userLabel.textContent = "Your Binance ID or BEP-20 Address (to receive USDT)";
         userInput.placeholder = "Enter Binance ID or BEP-20 address";
         payTitle.textContent = "Ethiopian Payment Only — Pay Embakom (Tap to copy):";
+        renderPayList(CONFIG.etbPayments, payList);
       } else {
-        userLabel.textContent = "Your Bank / Telebirr / CBE Birr Account (to receive ETB)";
-        userInput.placeholder = "Enter your Ethiopian account or phone";
-        payTitle.textContent = "Crypto Only — Send USDT to Habakkuk man (Tap to copy):";
+        methodLabel.textContent = "Receive Birr Via (Payment Method)";
+        userLabel.textContent = "Your Account / Phone Number (to receive ETB)";
+        userInput.placeholder = "Enter BOA, Telebirr, Dashen, or CBE Birr account";
+        payTitle.textContent = "Send USDT to Habakkuk man (Tap to copy):";
+        renderPayList(CONFIG.cryptoPayments, payList);
       }
 
-      renderPayList(activePayments, payList);
       updateTotal();
     }
 
@@ -378,14 +380,15 @@
       const rate = currentSide === "buy" ? CONFIG.buyRate : CONFIG.sellRate;
       const total = (amount * rate).toLocaleString("en-US", { maximumFractionDigits: 2 });
       const sideText = currentSide === "buy" ? "BUY USDT" : "SELL USDT";
-      const detailLabel = currentSide === "buy" ? "Receive USDT at" : "Receive ETB at";
+      const methodLine = currentSide === "buy" ? `Payment Method: ${method}\n` : `Receive Birr Via: ${method}\n`;
+      const detailLabel = currentSide === "buy" ? "Receive USDT at" : "Receive ETB account";
 
       return (
         `New P2P Order (${sideText})\n` +
         `Amount: ${amount} USDT\n` +
         `Rate: ${rate} ETB/USDT\n` +
         `Total: ${total} ETB\n` +
-        (currentSide === "buy" ? `Payment Method: ${method}\n` : "") +
+        methodLine +
         (userDetail ? `${detailLabel}: ${userDetail}\n` : "") +
         `Screenshot proof: ${attachedFileName ? attachedFileName + " (attaching in chat)" : "Will attach in chat"}\n`
       );
