@@ -100,9 +100,20 @@
       cursor: pointer;
     }
     .copy-btn.copied { background: #16a34a; color: #fff; }
+    .warn-box {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid #f59e0b;
+      color: #fde68a;
+      font-size: 12px;
+      text-align: center;
+      line-height: 1.4;
+    }
     .error-box {
       display: none;
-      margin-top: 14px;
+      margin-top: 12px;
       padding: 10px 12px;
       border-radius: 10px;
       background: rgba(220, 38, 38, 0.16);
@@ -115,7 +126,7 @@
       display: grid;
       grid-template-columns: 1fr 1.4fr;
       gap: 8px;
-      margin-top: 14px;
+      margin-top: 12px;
     }
     .secondary-btn {
       width: 100%;
@@ -184,6 +195,10 @@
 
       <label for="userDetail">Your Account / Phone Number (to receive ETB)</label>
       <input id="userDetail" type="text" placeholder="Enter BOA, Telebirr, Dashen, or CBE Birr account" oninput="clearError()" />
+    </div>
+
+    <div class="warn-box">
+      <strong>WARNING: PAY FIRST BEFORE SENDING OR COPYING YOUR ORDER.</strong>
     </div>
 
     <div id="errorBox" class="error-box" role="alert"></div>
