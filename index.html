@@ -2,141 +2,317 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>P2P Trade Desk</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #22c55e;
-      --border: #334155;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
       padding: 16px;
-      background: var(--bg);
-      color: var(--text);
+      min-height: 100vh;
     }
     .card {
-      max-width: 460px;
-      margin: 0 auto;
-      background: var(--card);
-      border: 1px solid var(--border);
+      background: #1e293b;
+      border: 1px solid #334155;
       border-radius: 16px;
       padding: 18px;
+      max-width: 440px;
+      margin: 0 auto;
     }
-    h1 { margin: 0 0 6px; font-size: 20px; }
-    .sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
-    .tag {
-      display: inline-block;
-      font-size: 12px;
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.15);
-      color: #86efac;
-      margin-bottom: 12px;
+    h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+    .sub { font-size: 13px; color: #94a3b8; margin-bottom: 16px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
     }
-    label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; }
-    select, input, button {
-      width: 100%;
-      padding: 12px;
+    .tab {
+      padding: 10px;
       border-radius: 10px;
-      border: 1px solid var(--border);
-      font-size: 15px;
-    }
-    select, input {
-      background: var(--bg);
-      color: var(--text);
-    }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    button {
-      margin-top: 16px;
-      background: var(--accent);
-      color: #052e16;
-      font-weight: 700;
-      border: none;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #cbd5e1;
+      font-weight: 600;
+      font-size: 14px;
       cursor: pointer;
+    }
+    .tab.active-buy { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .tab.active-sell { background: #dc2626; border-color: #dc2626; color: #fff; }
+    .rate-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+    .rate-val { font-weight: 700; color: #4ade80; }
+    label { display: block; font-size: 12px; color: #94a3b8; margin: 10px 0 6px; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 15px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: #38bdf8; }
+    .total-box {
+      margin-top: 12px;
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      border: 1px solid #334155;
+    }
+    .total-box strong { color: #facc15; }
+    .pay-section {
+      margin-top: 16px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .pay-title { font-size: 13px; font-weight: 600; color: #e2e8f0; margin-bottom: 8px; }
+    .pay-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-top: 1px solid #1e293b;
+    }
+    .pay-row:first-of-type { border-top: none; }
+    .pay-info { font-size: 13px; line-height: 1.35; word-break: break-all; }
+    .pay-info span { color: #94a3b8; font-size: 11px; display: block; }
+    .copy-btn {
+      flex-shrink: 0;
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn.copied { background: #16a34a; color: #fff; }
+    .submit-btn {
+      margin-top: 16px;
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: #22c55e;
+      color: #052e16;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .note {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #94a3b8;
+      text-align: center;
     }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>P2P Trade Desk</h1>
-    <div class="sub">Submit your trade request to open a direct chat.</div>
-    <div class="tag" id="refBadge">Ref: direct</div>
+    <p class="sub">Fixed rates • Copy payment details • Instant chat</p>
 
-    <form id="tradeForm">
-      <label for="side">Side</label>
-      <select id="side">
-        <option value="Buy USDT">Buy USDT</option>
-        <option value="Sell USDT">Sell USDT</option>
-      </select>
+    <div class="tabs">
+      <button id="buyTab" class="tab active-buy" onclick="setSide('buy')">Buy USDT</button>
+      <button id="sellTab" class="tab" onclick="setSide('sell')">Sell USDT</button>
+    </div>
 
-      <label for="payment">Payment</label>
-      <select id="payment">
-        <option value="Bank of Abyssinia">Bank of Abyssinia</option>
-        <option value="Dashen Bank">Dashen Bank</option>
-        <option value="Awash Bank">Awash Bank</option>
-        <option value="Telebirr">Telebirr</option>
-        <option value="CBE">CBE</option>
-        <option value="CBE Birr">CBE Birr</option>
-      </select>
+    <div class="rate-box">
+      <span>Fixed Rate</span>
+      <span id="rateDisplay" class="rate-val">188 ETB / USDT</span>
+    </div>
 
-      <div class="row">
-        <div>
-          <label for="amount">Amount (USDT)</label>
-          <input id="amount" type="number" min="1" step="any" placeholder="e.g. 100" required />
-        </div>
-        <div>
-          <label for="rate">Target Rate (ETB)</label>
-          <input id="rate" type="number" min="1" step="any" placeholder="Optional" />
-        </div>
-      </div>
+    <label for="amount">Amount (USDT)</label>
+    <input id="amount" type="number" min="1" step="any" placeholder="e.g. 100" oninput="updateTotal()" />
 
-      <button type="submit">Continue to Telegram Chat</button>
-    </form>
+    <div class="total-box">
+      <span>Total (ETB)</span>
+      <strong id="totalDisplay">0 ETB</strong>
+    </div>
+
+    <label for="method">Payment Method</label>
+    <select id="method"></select>
+
+    <label id="userDetailLabel" for="userDetail">Your Binance ID or BEP-20 Address (to receive USDT)</label>
+    <input id="userDetail" type="text" placeholder="Enter your Binance ID or BEP-20 address" />
+
+    <div class="pay-section">
+      <div id="payTitle" class="pay-title">Send ETB to Embakom</div>
+      <div id="payList"></div>
+    </div>
+
+    <button class="submit-btn" onclick="submitOrder()">Send Order to @habakkukma</button>
+    <p class="note">After paying, send your order and receipt in Telegram chat.</p>
   </div>
 
   <script>
-    const SELLER_USERNAME = "habakkukma"; // Replace without @
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
+    // =====================================================
+    // EDIT YOUR PRICES & PAYMENT DETAILS HERE ANYTIME
+    // =====================================================
+    const CONFIG = {
+      telegramUsername: "habakkukma",
+      buyRate: 188,   // User buys USDT from you (ETB per USDT)
+      sellRate: 195,  // User sells USDT to you (ETB per USDT)
+      etbPayments: [
+        { label: "Bank of Abyssinia (BOA)", name: "Embakom", value: "259279883" },
+        { label: "Telebirr", name: "Embakom", value: "0967825576" },
+        { label: "Dashen Bank", name: "Embakom", value: "5509117146011" },
+        { label: "CBE Birr", name: "Embakom", value: "0967825576" }
+      ],
+      cryptoPayments: [
+        { label: "Binance ID (Habakkuk man)", name: "Binance Pay", value: "908890159" },
+        { label: "USDT BEP-20 Address", name: "BNB Smart Chain (BEP20)", value: "0x33a72cacb67fc04ea741bc28f05cded0f88eefd4" }
+      ]
+    };
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    let currentSide = "buy";
+
+    function setSide(side) {
+      currentSide = side;
+      document.getElementById("buyTab").className = "tab" + (side === "buy" ? " active-buy" : "");
+      document.getElementById("sellTab").className = "tab" + (side === "sell" ? " active-sell" : "");
+
+      const rate = side === "buy" ? CONFIG.buyRate : CONFIG.sellRate;
+      document.getElementById("rateDisplay").textContent = `${rate} ETB / USDT`;
+
+      const methodSelect = document.getElementById("method");
+      methodSelect.innerHTML = "";
+      CONFIG.etbPayments.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.label;
+        opt.textContent = p.label;
+        methodSelect.appendChild(opt);
+      });
+
+      const userLabel = document.getElementById("userDetailLabel");
+      const userInput = document.getElementById("userDetail");
+      const payTitle = document.getElementById("payTitle");
+      const payList = document.getElementById("payList");
+      payList.innerHTML = "";
+
+      if (side === "buy") {
+        userLabel.textContent = "Your Binance ID or BEP-20 Address (to receive USDT)";
+        userInput.placeholder = "Enter Binance ID or BEP-20 address";
+        payTitle.textContent = "Pay ETB to Embakom (Tap to copy):";
+        renderPayList(CONFIG.etbPayments, payList);
+      } else {
+        userLabel.textContent = "Your Account Number / Phone (to receive ETB)";
+        userInput.placeholder = "Enter your bank account or phone";
+        payTitle.textContent = "Send USDT to Habakkuk man (Tap to copy):";
+        renderPayList(CONFIG.cryptoPayments, payList);
+      }
+
+      updateTotal();
     }
 
-    const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "direct";
-    document.getElementById("refBadge").textContent = "Ref: " + startParam;
+    function renderPayList(items, container) {
+      items.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "pay-row";
+        row.innerHTML = `
+          <div class="pay-info">
+            <span>${item.label} • ${item.name}</span>
+            <strong>${item.value}</strong>
+          </div>
+          <button class="copy-btn" onclick="copyText('${item.value}', this)">Copy</button>
+        `;
+        container.appendChild(row);
+      });
+    }
 
-    document.getElementById("tradeForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const side = document.getElementById("side").value;
-      const payment = document.getElementById("payment").value;
-      const amount = document.getElementById("amount").value;
-      const rate = document.getElementById("rate").value;
+    function copyText(text, btn) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showCopied(btn)).catch(() => fallbackCopy(text, btn));
+      } else {
+        fallbackCopy(text, btn);
+      }
+    }
 
-      const lines = [
-        "P2P Trade Request",
-        "Side: " + side,
-        "Amount: " + amount + " USDT",
-        "Payment: " + payment
-      ];
-      if (rate) lines.push("Target Rate: " + rate + " ETB");
-      lines.push("Ref: " + startParam);
+    function fallbackCopy(text, btn) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showCopied(btn);
+    }
 
-      const text = encodeURIComponent(lines.join("\n"));
-      const url = `https://t.me/${SELLER_USERNAME}?text=${text}`;
+    function showCopied(btn) {
+      const orig = btn.textContent;
+      btn.textContent = "Copied!";
+      btn.classList.add("copied");
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove("copied");
+      }, 1500);
+    }
 
+    function updateTotal() {
+      const amount = parseFloat(document.getElementById("amount").value) || 0;
+      const rate = currentSide === "buy" ? CONFIG.buyRate : CONFIG.sellRate;
+      const total = amount * rate;
+      document.getElementById("totalDisplay").textContent =
+        total.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " ETB";
+    }
+
+    function submitOrder() {
+      const amount = parseFloat(document.getElementById("amount").value);
+      const method = document.getElementById("method").value;
+      const userDetail = document.getElementById("userDetail").value.trim();
+
+      if (!amount || amount <= 0) {
+        alert("Please enter a valid USDT amount.");
+        return;
+      }
+
+      const rate = currentSide === "buy" ? CONFIG.buyRate : CONFIG.sellRate;
+      const total = (amount * rate).toLocaleString("en-US", { maximumFractionDigits: 2 });
+      const sideText = currentSide === "buy" ? "BUY USDT" : "SELL USDT";
+      const detailLabel = currentSide === "buy" ? "Receive USDT at" : "Receive ETB at";
+
+      const msg =
+        `New P2P Order (${sideText})\n` +
+        `Amount: ${amount} USDT\n` +
+        `Rate: ${rate} ETB/USDT\n` +
+        `Total: ${total} ETB\n` +
+        `Payment Method: ${method}\n` +
+        (userDetail ? `${detailLabel}: ${userDetail}\n` : "") +
+        `\nReady to proceed.`;
+
+      const url = `https://t.me/${CONFIG.telegramUsername}?text=${encodeURIComponent(msg)}`;
       if (tg && tg.openTelegramLink) {
         tg.openTelegramLink(url);
       } else {
-        window.open(url, "_blank", "noopener,noreferrer");
+        window.open(url, "_blank");
       }
-    });
+    }
+
+    setSide("buy");
   </script>
 </body>
 </html>
