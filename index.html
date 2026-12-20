@@ -84,6 +84,13 @@
       border-radius: 12px;
       padding: 12px;
     }
+    .payout-section {
+      margin-top: 14px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+    }
     .pay-title { font-size: 13px; font-weight: 600; color: #e2e8f0; margin-bottom: 8px; }
     .pay-row {
       display: flex;
@@ -211,17 +218,23 @@
       <strong id="totalDisplay">0 ETB</strong>
     </div>
 
-    <div id="methodGroup">
-      <label id="methodLabel" for="method">Payment Method (ETB)</label>
-      <select id="method"></select>
-    </div>
-
-    <label id="userDetailLabel" for="userDetail">Your Binance ID or BEP-20 Address (to receive USDT)</label>
-    <input id="userDetail" type="text" placeholder="Enter Binance ID or BEP-20 address" />
-
+    <!-- Step 1: Payment details to copy -->
     <div class="pay-section">
       <div id="payTitle" class="pay-title">Ethiopian Payment Only — Pay Embakom (Tap to copy):</div>
       <div id="payList"></div>
+    </div>
+
+    <!-- Step 2: Separate Payment Method & Account Box -->
+    <div class="payout-section">
+      <div id="payoutTitle" class="pay-title">Your Order Details</div>
+
+      <div id="methodGroup">
+        <label id="methodLabel" for="method">Payment Method (ETB)</label>
+        <select id="method"></select>
+      </div>
+
+      <label id="userDetailLabel" for="userDetail">Your Binance ID or BEP-20 Address (to receive USDT)</label>
+      <input id="userDetail" type="text" placeholder="Enter Binance ID or BEP-20 address" />
     </div>
 
     <div class="shot-box">
@@ -280,11 +293,7 @@
       const rate = side === "buy" ? CONFIG.buyRate : CONFIG.sellRate;
       document.getElementById("rateDisplay").textContent = `${rate} ETB / USDT`;
 
-      // Always show ETB payment options in the selector for Buy & Sell payout selection
-      const methodGroup = document.getElementById("methodGroup");
-      const methodLabel = document.getElementById("methodLabel");
       const methodSelect = document.getElementById("method");
-      methodGroup.style.display = "block";
       methodSelect.innerHTML = "";
       CONFIG.etbPayments.forEach(p => {
         const opt = document.createElement("option");
@@ -293,6 +302,8 @@
         methodSelect.appendChild(opt);
       });
 
+      const methodLabel = document.getElementById("methodLabel");
+      const payoutTitle = document.getElementById("payoutTitle");
       const userLabel = document.getElementById("userDetailLabel");
       const userInput = document.getElementById("userDetail");
       const payTitle = document.getElementById("payTitle");
@@ -300,16 +311,18 @@
       payList.innerHTML = "";
 
       if (side === "buy") {
-        methodLabel.textContent = "Payment Method (ETB)";
+        payTitle.textContent = "1. Pay ETB to Embakom (Tap to copy):";
+        payoutTitle.textContent = "2. Where You Receive USDT";
+        methodLabel.textContent = "You Paid Via (ETB Method)";
         userLabel.textContent = "Your Binance ID or BEP-20 Address (to receive USDT)";
         userInput.placeholder = "Enter Binance ID or BEP-20 address";
-        payTitle.textContent = "Ethiopian Payment Only — Pay Embakom (Tap to copy):";
         renderPayList(CONFIG.etbPayments, payList);
       } else {
+        payTitle.textContent = "1. Send USDT to Habakkuk man (Tap to copy):";
+        payoutTitle.textContent = "2. Receive Birr (Your Payout Details)";
         methodLabel.textContent = "Receive Birr Via (Payment Method)";
         userLabel.textContent = "Your Account / Phone Number (to receive ETB)";
         userInput.placeholder = "Enter BOA, Telebirr, Dashen, or CBE Birr account";
-        payTitle.textContent = "Send USDT to Habakkuk man (Tap to copy):";
         renderPayList(CONFIG.cryptoPayments, payList);
       }
 
@@ -380,7 +393,7 @@
       const rate = currentSide === "buy" ? CONFIG.buyRate : CONFIG.sellRate;
       const total = (amount * rate).toLocaleString("en-US", { maximumFractionDigits: 2 });
       const sideText = currentSide === "buy" ? "BUY USDT" : "SELL USDT";
-      const methodLine = currentSide === "buy" ? `Payment Method: ${method}\n` : `Receive Birr Via: ${method}\n`;
+      const methodLine = currentSide === "buy" ? `Paid Via: ${method}\n` : `Receive Birr Via: ${method}\n`;
       const detailLabel = currentSide === "buy" ? "Receive USDT at" : "Receive ETB account";
 
       return (
