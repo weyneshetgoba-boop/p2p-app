@@ -220,13 +220,18 @@
 
     <!-- Step 1: Payment details to copy -->
     <div class="pay-section">
-      <div id="payTitle" class="pay-title">Ethiopian Payment Only — Pay Embakom (Tap to copy):</div>
+      <div id="payTitle" class="pay-title">1. Pay ETB to Embakom (Tap to copy):</div>
       <div id="payList"></div>
     </div>
 
     <!-- Step 2: Separate Payment Method & Account Box -->
     <div class="payout-section">
-      <div id="payoutTitle" class="pay-title">Your Order Details</div>
+      <div id="payoutTitle" class="pay-title">2. Where You Receive USDT</div>
+
+      <div id="sellerNameGroup" style="display:none;">
+        <label for="sellerName">Name of Seller (Account Holder)</label>
+        <input id="sellerName" type="text" placeholder="Enter full name for Birr payout" />
+      </div>
 
       <div id="methodGroup">
         <label id="methodLabel" for="method">Payment Method (ETB)</label>
@@ -302,6 +307,7 @@
         methodSelect.appendChild(opt);
       });
 
+      const sellerNameGroup = document.getElementById("sellerNameGroup");
       const methodLabel = document.getElementById("methodLabel");
       const payoutTitle = document.getElementById("payoutTitle");
       const userLabel = document.getElementById("userDetailLabel");
@@ -311,6 +317,7 @@
       payList.innerHTML = "";
 
       if (side === "buy") {
+        sellerNameGroup.style.display = "none";
         payTitle.textContent = "1. Pay ETB to Embakom (Tap to copy):";
         payoutTitle.textContent = "2. Where You Receive USDT";
         methodLabel.textContent = "You Paid Via (ETB Method)";
@@ -318,6 +325,7 @@
         userInput.placeholder = "Enter Binance ID or BEP-20 address";
         renderPayList(CONFIG.etbPayments, payList);
       } else {
+        sellerNameGroup.style.display = "block";
         payTitle.textContent = "1. Send USDT to Habakkuk man (Tap to copy):";
         payoutTitle.textContent = "2. Receive Birr (Your Payout Details)";
         methodLabel.textContent = "Receive Birr Via (Payment Method)";
@@ -389,11 +397,13 @@
     function buildOrderMessage() {
       const amount = parseFloat(document.getElementById("amount").value) || 0;
       const method = document.getElementById("method").value;
+      const sellerName = document.getElementById("sellerName").value.trim();
       const userDetail = document.getElementById("userDetail").value.trim();
       const rate = currentSide === "buy" ? CONFIG.buyRate : CONFIG.sellRate;
       const total = (amount * rate).toLocaleString("en-US", { maximumFractionDigits: 2 });
       const sideText = currentSide === "buy" ? "BUY USDT" : "SELL USDT";
       const methodLine = currentSide === "buy" ? `Paid Via: ${method}\n` : `Receive Birr Via: ${method}\n`;
+      const sellerLine = currentSide === "sell" && sellerName ? `Seller Name: ${sellerName}\n` : "";
       const detailLabel = currentSide === "buy" ? "Receive USDT at" : "Receive ETB account";
 
       return (
@@ -401,6 +411,7 @@
         `Amount: ${amount} USDT\n` +
         `Rate: ${rate} ETB/USDT\n` +
         `Total: ${total} ETB\n` +
+        sellerLine +
         methodLine +
         (userDetail ? `${detailLabel}: ${userDetail}\n` : "") +
         `Screenshot proof: ${attachedFileName ? attachedFileName + " (attaching in chat)" : "Will attach in chat"}\n`
