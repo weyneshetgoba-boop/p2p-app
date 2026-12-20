@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>P2P Trade Desk</title>
+  <title>P2P Sell Desk</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -24,24 +24,16 @@
     }
     h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
     .sub { font-size: 13px; color: #94a3b8; margin-bottom: 16px; }
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .tab {
+    .mode-banner {
+      background: #dc2626;
+      color: #fff;
+      text-align: center;
       padding: 10px;
       border-radius: 10px;
-      border: 1px solid #334155;
-      background: #0f172a;
-      color: #cbd5e1;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 14px;
-      cursor: pointer;
+      margin-bottom: 14px;
     }
-    .tab.active-buy { background: #16a34a; border-color: #16a34a; color: #fff; }
-    .tab.active-sell { background: #dc2626; border-color: #dc2626; color: #fff; }
     .rate-box {
       display: flex;
       justify-content: space-between;
@@ -77,7 +69,7 @@
       border: 1px solid #334155;
     }
     .total-box strong { color: #facc15; }
-    .pay-section, .payout-section, .ft-box {
+    .pay-section, .payout-section {
       margin-top: 14px;
       background: #0f172a;
       border: 1px solid #334155;
@@ -158,52 +150,40 @@
 </head>
 <body>
   <div class="card">
-    <h1>P2P Trade Desk</h1>
-    <p class="sub">Fixed rates • Copy payment details • Fast order handoff</p>
+    <h1>P2P Sell Desk</h1>
+    <p class="sub">Sell USDT for ETB • Copy crypto details • Fast order handoff</p>
 
-    <div class="tabs">
-      <button id="buyTab" type="button" class="tab active-buy" onclick="setSide('buy')">Buy USDT</button>
-      <button id="sellTab" type="button" class="tab" onclick="setSide('sell')">Sell USDT</button>
-    </div>
+    <div class="mode-banner">SELL USDT ONLY</div>
 
     <div class="rate-box">
       <span>Fixed Rate</span>
-      <span id="rateDisplay" class="rate-val">195 ETB / USDT</span>
+      <span id="rateDisplay" class="rate-val">188 ETB / USDT</span>
     </div>
 
     <label for="amount">Amount (USDT)</label>
     <input id="amount" type="number" min="1" step="any" placeholder="e.g. 100" oninput="clearError(); updateTotal();" />
 
     <div class="total-box">
-      <span>Total (ETB)</span>
+      <span>You Receive (ETB)</span>
       <strong id="totalDisplay">0 ETB</strong>
     </div>
 
     <div class="pay-section">
-      <div id="payTitle" class="pay-title">1. Pay ETB to Embakom (Tap to copy):</div>
+      <div class="pay-title">1. Send USDT to Habakkuk man (Tap to copy):</div>
       <div id="payList"></div>
     </div>
 
     <div class="payout-section">
-      <div id="payoutTitle" class="pay-title">2. Where You Receive USDT</div>
+      <div class="pay-title">2. Receive Birr (Your Payout Details)</div>
 
-      <div id="sellerNameGroup" style="display:none;">
-        <label for="sellerName">Name of Seller (Account Holder)</label>
-        <input id="sellerName" type="text" placeholder="Enter full name for Birr payout" oninput="clearError()" />
-      </div>
+      <label for="sellerName">Name of Seller (Account Holder)</label>
+      <input id="sellerName" type="text" placeholder="Enter full name for Birr payout" oninput="clearError()" />
 
-      <div id="methodGroup">
-        <label id="methodLabel" for="method">Payment Method (ETB)</label>
-        <select id="method" onchange="clearError()"></select>
-      </div>
+      <label for="method">Receive Birr Via (Payment Method)</label>
+      <select id="method" onchange="clearError()"></select>
 
-      <label id="userDetailLabel" for="userDetail">Your Binance ID or BEP-20 Address (to receive USDT)</label>
-      <input id="userDetail" type="text" placeholder="Enter Binance ID or BEP-20 address" oninput="clearError()" />
-    </div>
-
-    <div id="ftBox" class="ft-box">
-      <label for="ftInput">FT / Transaction Reference (After Payment)</label>
-      <input id="ftInput" type="text" placeholder="Enter bank/Telebirr FT reference" oninput="clearError()" />
+      <label for="userDetail">Your Account / Phone Number (to receive ETB)</label>
+      <input id="userDetail" type="text" placeholder="Enter BOA, Telebirr, Dashen, or CBE Birr account" oninput="clearError()" />
     </div>
 
     <div id="errorBox" class="error-box" role="alert"></div>
@@ -214,20 +194,19 @@
     </div>
 
     <p class="note">
-      Orders open in Telegram chat with @habakkukma. Confirm actual settlement before releasing funds.
+      Orders open in Telegram chat with @habakkukma. Confirm USDT settlement before releasing ETB.
     </p>
   </div>
 
   <script>
     const CONFIG = {
       telegramUsername: "habakkukma",
-      buyRate: 195,
       sellRate: 188,
       etbPayments: [
-        { label: "Bank of Abyssinia (BOA)", name: "Embakom", value: "259279883" },
-        { label: "Telebirr", name: "Embakom", value: "0967825576" },
-        { label: "Dashen Bank", name: "Embakom", value: "5509117146011" },
-        { label: "CBE Birr", name: "Embakom", value: "0967825576" }
+        { label: "Bank of Abyssinia (BOA)" },
+        { label: "Telebirr" },
+        { label: "Dashen Bank" },
+        { label: "CBE Birr" }
       ],
       cryptoPayments: [
         { label: "Binance ID", name: "Habakkuk man", value: "908890159" },
@@ -240,56 +219,8 @@
       try { tg.ready(); tg.expand(); } catch (_) {}
     }
 
-    let currentSide = "buy";
-
-    function showError(message) {
-      const box = document.getElementById("errorBox");
-      box.textContent = message;
-      box.style.display = "block";
-      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    function clearError() {
-      const box = document.getElementById("errorBox");
-      box.textContent = "";
-      box.style.display = "none";
-    }
-
-    function validateOrder() {
-      const amount = parseFloat(document.getElementById("amount").value);
-      const sellerName = document.getElementById("sellerName").value.trim();
-      const method = document.getElementById("method").value.trim();
-      const userDetail = document.getElementById("userDetail").value.trim();
-      const ftRef = document.getElementById("ftInput").value.trim();
-
-      if (!amount || Number.isNaN(amount) || amount <= 0) {
-        return "Enter a valid Amount (USDT) greater than 0.";
-      }
-      if (currentSide === "sell" && !sellerName) {
-        return "Enter the Name of Seller (Account Holder) for your Birr payout.";
-      }
-      if (!method) {
-        return "Select a Payment Method.";
-      }
-      if (!userDetail) {
-        return currentSide === "buy"
-          ? "Enter your Binance ID or BEP-20 Address to receive USDT."
-          : "Enter your Account / Phone Number to receive ETB.";
-      }
-      if (currentSide === "buy" && !ftRef) {
-        return "Enter the FT / Transaction Reference after payment.";
-      }
-      return "";
-    }
-
-    function setSide(side) {
-      currentSide = side;
-      clearError();
-      document.getElementById("buyTab").className = "tab" + (side === "buy" ? " active-buy" : "");
-      document.getElementById("sellTab").className = "tab" + (side === "sell" ? " active-sell" : "");
-
-      const rate = side === "buy" ? CONFIG.buyRate : CONFIG.sellRate;
-      document.getElementById("rateDisplay").textContent = `${rate} ETB / USDT`;
+    function initSellDesk() {
+      document.getElementById("rateDisplay").textContent = `${CONFIG.sellRate} ETB / USDT`;
 
       const methodSelect = document.getElementById("method");
       methodSelect.innerHTML = "";
@@ -300,42 +231,9 @@
         methodSelect.appendChild(opt);
       });
 
-      const sellerNameGroup = document.getElementById("sellerNameGroup");
-      const methodLabel = document.getElementById("methodLabel");
-      const payoutTitle = document.getElementById("payoutTitle");
-      const userLabel = document.getElementById("userDetailLabel");
-      const userInput = document.getElementById("userDetail");
-      const ftBox = document.getElementById("ftBox");
-      const payTitle = document.getElementById("payTitle");
       const payList = document.getElementById("payList");
       payList.innerHTML = "";
-
-      if (side === "buy") {
-        sellerNameGroup.style.display = "none";
-        ftBox.style.display = "block";
-        payTitle.textContent = "1. Pay ETB to Embakom (Tap to copy):";
-        payoutTitle.textContent = "2. Where You Receive USDT";
-        methodLabel.textContent = "You Paid Via (ETB Method)";
-        userLabel.textContent = "Your Binance ID or BEP-20 Address (to receive USDT)";
-        userInput.placeholder = "Enter Binance ID or BEP-20 address";
-        renderPayList(CONFIG.etbPayments, payList);
-      } else {
-        sellerNameGroup.style.display = "block";
-        ftBox.style.display = "none";
-        document.getElementById("ftInput").value = "";
-        payTitle.textContent = "1. Send USDT to Habakkuk man (Tap to copy):";
-        payoutTitle.textContent = "2. Receive Birr (Your Payout Details)";
-        methodLabel.textContent = "Receive Birr Via (Payment Method)";
-        userLabel.textContent = "Your Account / Phone Number (to receive ETB)";
-        userInput.placeholder = "Enter BOA, Telebirr, Dashen, or CBE Birr account";
-        renderPayList(CONFIG.cryptoPayments, payList);
-      }
-
-      updateTotal();
-    }
-
-    function renderPayList(items, container) {
-      items.forEach(item => {
+      CONFIG.cryptoPayments.forEach(item => {
         const row = document.createElement("div");
         row.className = "pay-row";
 
@@ -356,33 +254,61 @@
 
         row.appendChild(info);
         row.appendChild(btn);
-        container.appendChild(row);
+        payList.appendChild(row);
       });
+
+      updateTotal();
+    }
+
+    function showError(message) {
+      const box = document.getElementById("errorBox");
+      box.textContent = message;
+      box.style.display = "block";
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function clearError() {
+      const box = document.getElementById("errorBox");
+      box.textContent = "";
+      box.style.display = "none";
+    }
+
+    function validateOrder() {
+      const amount = parseFloat(document.getElementById("amount").value);
+      const sellerName = document.getElementById("sellerName").value.trim();
+      const method = document.getElementById("method").value.trim();
+      const userDetail = document.getElementById("userDetail").value.trim();
+
+      if (!amount || Number.isNaN(amount) || amount <= 0) {
+        return "Enter a valid Amount (USDT) greater than 0.";
+      }
+      if (!sellerName) {
+        return "Enter the Name of Seller (Account Holder) for your Birr payout.";
+      }
+      if (!method) {
+        return "Select a Receive Birr Via payment method.";
+      }
+      if (!userDetail) {
+        return "Enter your Account / Phone Number to receive ETB.";
+      }
+      return "";
     }
 
     function buildOrderMessage() {
       const amount = parseFloat(document.getElementById("amount").value) || 0;
-      const method = document.getElementById("method").value;
       const sellerName = document.getElementById("sellerName").value.trim();
+      const method = document.getElementById("method").value;
       const userDetail = document.getElementById("userDetail").value.trim();
-      const ftRef = document.getElementById("ftInput").value.trim();
-      const rate = currentSide === "buy" ? CONFIG.buyRate : CONFIG.sellRate;
-      const total = (amount * rate).toLocaleString("en-US", { maximumFractionDigits: 2 });
-      const sideText = currentSide === "buy" ? "BUY USDT" : "SELL USDT";
-      const methodLine = currentSide === "buy" ? `Paid Via: ${method}\n` : `Receive Birr Via: ${method}\n`;
-      const sellerLine = currentSide === "sell" && sellerName ? `Seller Name: ${sellerName}\n` : "";
-      const ftLine = currentSide === "buy" && ftRef ? `FT / Reference: ${ftRef}\n` : "";
-      const detailLabel = currentSide === "buy" ? "Receive USDT at" : "Receive ETB account";
+      const total = (amount * CONFIG.sellRate).toLocaleString("en-US", { maximumFractionDigits: 2 });
 
       return (
-        `New P2P Order (${sideText})\n` +
+        `New P2P Order (SELL USDT)\n` +
         `Amount: ${amount} USDT\n` +
-        `Rate: ${rate} ETB/USDT\n` +
+        `Rate: ${CONFIG.sellRate} ETB/USDT\n` +
         `Total: ${total} ETB\n` +
-        sellerLine +
-        methodLine +
-        `${detailLabel}: ${userDetail}\n` +
-        ftLine
+        `Seller Name: ${sellerName}\n` +
+        `Receive Birr Via: ${method}\n` +
+        `Receive ETB account: ${userDetail}\n`
       );
     }
 
@@ -426,8 +352,7 @@
 
     function updateTotal() {
       const amount = parseFloat(document.getElementById("amount").value) || 0;
-      const rate = currentSide === "buy" ? CONFIG.buyRate : CONFIG.sellRate;
-      const total = amount * rate;
+      const total = amount * CONFIG.sellRate;
       document.getElementById("totalDisplay").textContent =
         total.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " ETB";
     }
@@ -451,7 +376,7 @@
       }
     }
 
-    setSide("buy");
+    initSellDesk();
   </script>
 </body>
 </html>
