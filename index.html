@@ -211,8 +211,10 @@
       <strong id="totalDisplay">0 ETB</strong>
     </div>
 
-    <label for="method">Payment Method</label>
-    <select id="method"></select>
+    <div id="methodGroup">
+      <label for="method">Payment Method</label>
+      <select id="method"></select>
+    </div>
 
     <label id="userDetailLabel" for="userDetail">Your Binance ID or BEP-20 Address (to receive USDT)</label>
     <input id="userDetail" type="text" placeholder="Enter Binance ID or BEP-20 address" />
@@ -280,7 +282,10 @@
 
       const activePayments = side === "buy" ? CONFIG.etbPayments : CONFIG.cryptoPayments;
 
+      // Show Payment Method box on Buy, hide on Sell
+      const methodGroup = document.getElementById("methodGroup");
       const methodSelect = document.getElementById("method");
+      methodGroup.style.display = side === "buy" ? "block" : "none";
       methodSelect.innerHTML = "";
       activePayments.forEach(p => {
         const opt = document.createElement("option");
@@ -380,7 +385,7 @@
         `Amount: ${amount} USDT\n` +
         `Rate: ${rate} ETB/USDT\n` +
         `Total: ${total} ETB\n` +
-        `Payment Method: ${method}\n` +
+        (currentSide === "buy" ? `Payment Method: ${method}\n` : "") +
         (userDetail ? `${detailLabel}: ${userDetail}\n` : "") +
         `Screenshot proof: ${attachedFileName ? attachedFileName + " (attaching in chat)" : "Will attach in chat"}\n`
       );
