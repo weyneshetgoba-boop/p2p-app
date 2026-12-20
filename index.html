@@ -46,6 +46,7 @@
       font-size: 14px;
     }
     .rate-val { font-weight: 700; color: #4ade80; }
+    .rate-val.blocked { color: #f87171; }
     label { display: block; font-size: 12px; color: #94a3b8; margin: 10px 0 6px; }
     input, select {
       width: 100%;
@@ -162,17 +163,17 @@
 <body>
   <div class="card">
     <h1>P2P Sell Desk</h1>
-    <p class="sub">Sell USDT for ETB • Copy crypto details • Fast order handoff</p>
+    <p class="sub">Sell USDT for ETB • Tiered rates (10–50: 185, 50+: 188)</p>
 
     <div class="mode-banner">SELL USDT ONLY</div>
 
     <div class="rate-box">
-      <span>Fixed Rate</span>
-      <span id="rateDisplay" class="rate-val">188 ETB / USDT</span>
+      <span>Active Rate</span>
+      <span id="rateDisplay" class="rate-val">Min 10 USDT</span>
     </div>
 
     <label for="amount">Amount (USDT)</label>
-    <input id="amount" type="number" min="1" step="any" placeholder="e.g. 100" oninput="clearError(); updateTotal();" />
+    <input id="amount" type="number" min="10" step="any" placeholder="Min 10 USDT (e.g. 25 or 100)" oninput="clearError(); updateTotal();" />
 
     <div class="total-box">
       <span>You Receive (ETB)</span>
@@ -216,7 +217,10 @@
   <script>
     const CONFIG = {
       telegramUsername: "habakkukma",
-      sellRate: 188,
+      minAmount: 10,
+      midMaxAmount: 50,
+      midRate: 185,
+      highRate: 188,
       etbPayments: [
         { label: "Bank of Abyssinia (BOA)" },
         { label: "Telebirr" },
@@ -234,9 +238,13 @@
       try { tg.ready(); tg.expand(); } catch (_) {}
     }
 
-    function initSellDesk() {
-      document.getElementById("rateDisplay").textContent = `${CONFIG.sellRate} ETB / USDT`;
+    function getSellRate(amount) {
+      if (Number.isNaN(amount) || amount < CONFIG.minAmount) return null;
+      if (amount <= CONFIG.midMaxAmount) return CONFIG.midRate;
+      return CONFIG.highRate;
+    }
 
+    function initSellDesk() {
       const methodSelect = document.getElementById("method");
       methodSelect.innerHTML = "";
       CONFIG.etbPayments.forEach(p => {
@@ -289,13 +297,15 @@
     }
 
     function validateOrder() {
-      const amount = parseFloat(document.getElementById("amount").value);
+      const rawAmount = document.getElementById("amount").value.trim();
+      const amount = parseFloat(rawAmount);
+      const rate = getSellRate(amount);
       const sellerName = document.getElementById("sellerName").value.trim();
       const method = document.getElementById("method").value.trim();
       const userDetail = document.getElementById("userDetail").value.trim();
 
-      if (!amount || Number.isNaN(amount) || amount <= 0) {
-        return "Enter a valid Amount (USDT) greater than 0.";
+      if (!rawAmount || Number.isNaN(amount) || rate === null) {
+        return "Amount less than 10 USDT is not allowed. Enter at least 10 USDT.";
       }
       if (!sellerName) {
         return "Enter the Name of Seller (Account Holder) for your Birr payout.";
@@ -311,15 +321,16 @@
 
     function buildOrderMessage() {
       const amount = parseFloat(document.getElementById("amount").value) || 0;
+      const rate = getSellRate(amount) || CONFIG.midRate;
       const sellerName = document.getElementById("sellerName").value.trim();
       const method = document.getElementById("method").value;
       const userDetail = document.getElementById("userDetail").value.trim();
-      const total = (amount * CONFIG.sellRate).toLocaleString("en-US", { maximumFractionDigits: 2 });
+      const total = (amount * rate).toLocaleString("en-US", { maximumFractionDigits: 2 });
 
       return (
         `New P2P Order (SELL USDT)\n` +
         `Amount: ${amount} USDT\n` +
-        `Rate: ${CONFIG.sellRate} ETB/USDT\n` +
+        `Rate: ${rate} ETB/USDT\n` +
         `Total: ${total} ETB\n` +
         `Seller Name: ${sellerName}\n` +
         `Receive Birr Via: ${method}\n` +
@@ -366,10 +377,29 @@
     }
 
     function updateTotal() {
-      const amount = parseFloat(document.getElementById("amount").value) || 0;
-      const total = amount * CONFIG.sellRate;
-      document.getElementById("totalDisplay").textContent =
-        total.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " ETB";
+      const rawAmount = document.getElementById("amount").value.trim();
+      const amount = parseFloat(rawAmount);
+      const rate = getSellRate(amount);
+      const rateEl = document.getElementById("rateDisplay");
+      const totalEl = document.getElementById("totalDisplay");
+
+      if (!rawAmount || Number.isNaN(amount) || amount <= 0) {
+        rateEl.textContent = "Min 10 USDT";
+        rateEl.className = "rate-val";
+        totalEl.textContent = "0 ETB";
+        return;
+      }
+
+      if (rate === null) {
+        rateEl.textContent = "Not allowed (< 10)";
+        rateEl.className = "rate-val blocked";
+        totalEl.textContent = "Not allowed";
+        return;
+      }
+
+      rateEl.textContent = `${rate} ETB / USDT`;
+      rateEl.className = "rate-val";
+      totalEl.textContent = (amount * rate).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " ETB";
     }
 
     function submitOrder() {
