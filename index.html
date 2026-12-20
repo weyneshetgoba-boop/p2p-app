@@ -108,15 +108,74 @@
       cursor: pointer;
     }
     .copy-btn.copied { background: #16a34a; color: #fff; }
-    .submit-btn {
+    .shot-box {
+      margin-top: 14px;
+      background: #0f172a;
+      border: 1px dashed #475569;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .shot-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .shot-btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .clear-btn {
+      background: #334155;
+      color: #e2e8f0;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .shot-status { font-size: 12px; color: #94a3b8; margin-top: 8px; word-break: break-all; }
+    .shot-preview {
+      display: none;
+      margin-top: 10px;
+      width: 100%;
+      max-height: 190px;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #020617;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 8px;
       margin-top: 16px;
+    }
+    .secondary-btn {
+      width: 100%;
+      padding: 13px 10px;
+      border: 1px solid #475569;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .submit-btn {
       width: 100%;
       padding: 13px;
       border: none;
       border-radius: 12px;
       background: #22c55e;
       color: #052e16;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -125,13 +184,14 @@
       font-size: 11px;
       color: #94a3b8;
       text-align: center;
+      line-height: 1.4;
     }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>P2P Trade Desk</h1>
-    <p class="sub">Fixed rates • Copy payment details • Instant chat</p>
+    <p class="sub">Fixed rates • Copy payment details • Attach proof</p>
 
     <div class="tabs">
       <button id="buyTab" class="tab active-buy" onclick="setSide('buy')">Buy USDT</button>
@@ -162,18 +222,34 @@
       <div id="payList"></div>
     </div>
 
-    <button class="submit-btn" onclick="submitOrder()">Send Order to @habakkukma</button>
-    <p class="note">After paying, send your order and receipt in Telegram chat.</p>
+    <div class="shot-box">
+      <div class="pay-title">Payment Screenshot (Proof)</div>
+      <input id="screenshotInput" type="file" accept="image/*" style="display:none" onchange="handleScreenshot(this)" />
+      <div class="shot-actions">
+        <button type="button" class="shot-btn" onclick="document.getElementById('screenshotInput').click()">
+          Upload Screenshot
+        </button>
+        <button type="button" class="clear-btn" onclick="clearScreenshot()">Clear</button>
+      </div>
+      <div id="shotStatus" class="shot-status">No screenshot selected yet.</div>
+      <img id="shotPreview" class="shot-preview" alt="Screenshot preview" />
+    </div>
+
+    <div class="btn-row">
+      <button type="button" id="copySummaryBtn" class="secondary-btn" onclick="copyOrderSummary(this)">Copy Order</button>
+      <button type="button" class="submit-btn" onclick="submitOrder()">Send to @habakkukma</button>
+    </div>
+
+    <p class="note">
+      Telegram links cannot attach images automatically. After chat opens, tap the attach icon to send your screenshot.
+    </p>
   </div>
 
   <script>
-    // =====================================================
-    // EDIT YOUR PRICES & PAYMENT DETAILS HERE ANYTIME
-    // =====================================================
     const CONFIG = {
       telegramUsername: "habakkukma",
-      buyRate: 188,   // User buys USDT from you (ETB per USDT)
-      sellRate: 195,  // User sells USDT to you (ETB per USDT)
+      buyRate: 188,
+      sellRate: 195,
       etbPayments: [
         { label: "Bank of Abyssinia (BOA)", name: "Embakom", value: "259279883" },
         { label: "Telebirr", name: "Embakom", value: "0967825576" },
@@ -190,6 +266,7 @@
     if (tg) { tg.ready(); tg.expand(); }
 
     let currentSide = "buy";
+    let attachedFileName = "";
 
     function setSide(side) {
       currentSide = side;
@@ -230,18 +307,84 @@
     }
 
     function renderPayList(items, container) {
-      items.forEach((item, idx) => {
+      items.forEach(item => {
         const row = document.createElement("div");
         row.className = "pay-row";
-        row.innerHTML = `
-          <div class="pay-info">
-            <span>${item.label} • ${item.name}</span>
-            <strong>${item.value}</strong>
-          </div>
-          <button class="copy-btn" onclick="copyText('${item.value}', this)">Copy</button>
-        `;
+
+        const info = document.createElement("div");
+        info.className = "pay-info";
+        info.innerHTML = `<span>${item.label} • ${item.name}</span><strong>${item.value}</strong>`;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.textContent = "Copy";
+        btn.addEventListener("click", () => copyText(item.value, btn));
+
+        row.appendChild(info);
+        row.appendChild(btn);
         container.appendChild(row);
       });
+    }
+
+    function handleScreenshot(input) {
+      const file = input.files && input.files[0];
+      const status = document.getElementById("shotStatus");
+      const preview = document.getElementById("shotPreview");
+
+      if (!file) {
+        clearScreenshot();
+        return;
+      }
+
+      attachedFileName = file.name;
+      status.textContent = `Selected: ${file.name} (attach this image in Telegram chat)`;
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        preview.src = e.target.result;
+        preview.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearScreenshot() {
+      const input = document.getElementById("screenshotInput");
+      const preview = document.getElementById("shotPreview");
+      input.value = "";
+      attachedFileName = "";
+      preview.src = "";
+      preview.style.display = "none";
+      document.getElementById("shotStatus").textContent = "No screenshot selected yet.";
+    }
+
+    function buildOrderMessage() {
+      const amount = parseFloat(document.getElementById("amount").value) || 0;
+      const method = document.getElementById("method").value;
+      const userDetail = document.getElementById("userDetail").value.trim();
+      const rate = currentSide === "buy" ? CONFIG.buyRate : CONFIG.sellRate;
+      const total = (amount * rate).toLocaleString("en-US", { maximumFractionDigits: 2 });
+      const sideText = currentSide === "buy" ? "BUY USDT" : "SELL USDT";
+      const detailLabel = currentSide === "buy" ? "Receive USDT at" : "Receive ETB at";
+
+      return (
+        `New P2P Order (${sideText})\n` +
+        `Amount: ${amount} USDT\n` +
+        `Rate: ${rate} ETB/USDT\n` +
+        `Total: ${total} ETB\n` +
+        `Payment Method: ${method}\n` +
+        (userDetail ? `${detailLabel}: ${userDetail}\n` : "") +
+        `Screenshot proof: ${attachedFileName ? attachedFileName + " (attaching in chat)" : "Will attach in chat"}\n`
+      );
+    }
+
+    function copyOrderSummary(btn) {
+      const amount = parseFloat(document.getElementById("amount").value);
+      if (!amount || amount <= 0) {
+        alert("Please enter a valid USDT amount first.");
+        return;
+      }
+      copyText(buildOrderMessage(), btn);
     }
 
     function copyText(text, btn) {
@@ -282,29 +425,12 @@
 
     function submitOrder() {
       const amount = parseFloat(document.getElementById("amount").value);
-      const method = document.getElementById("method").value;
-      const userDetail = document.getElementById("userDetail").value.trim();
-
       if (!amount || amount <= 0) {
         alert("Please enter a valid USDT amount.");
         return;
       }
 
-      const rate = currentSide === "buy" ? CONFIG.buyRate : CONFIG.sellRate;
-      const total = (amount * rate).toLocaleString("en-US", { maximumFractionDigits: 2 });
-      const sideText = currentSide === "buy" ? "BUY USDT" : "SELL USDT";
-      const detailLabel = currentSide === "buy" ? "Receive USDT at" : "Receive ETB at";
-
-      const msg =
-        `New P2P Order (${sideText})\n` +
-        `Amount: ${amount} USDT\n` +
-        `Rate: ${rate} ETB/USDT\n` +
-        `Total: ${total} ETB\n` +
-        `Payment Method: ${method}\n` +
-        (userDetail ? `${detailLabel}: ${userDetail}\n` : "") +
-        `\nReady to proceed.`;
-
-      const url = `https://t.me/${CONFIG.telegramUsername}?text=${encodeURIComponent(msg)}`;
+      const url = `https://t.me/${CONFIG.telegramUsername}?text=${encodeURIComponent(buildOrderMessage())}`;
       if (tg && tg.openTelegramLink) {
         tg.openTelegramLink(url);
       } else {
